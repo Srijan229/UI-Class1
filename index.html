@@ -1,0 +1,297 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Fitness Habit Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"></div>
+    <div class="title">
+      <h1>Fitness Habit Tracker</h1>
+      <p>Track routines, daily logs, and weekly progress</p>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-tab="dashboard">Dashboard</button>
+    <button class="tab" data-tab="habits">Habits</button>
+    <button class="tab" data-tab="log">Log</button>
+    <button class="tab" data-tab="progress">Progress</button>
+    <button class="tab" data-tab="task">Task</button>
+  </div>
+</header>
+
+<main>
+  <section id="tab-dashboard" class="tabview">
+    <div class="grid">
+      <div class="card">
+        <h2>Today</h2>
+        <div class="muted">Select a habit and log it from the Log tab.</div>
+        <div class="hr"></div>
+        <div class="kpi">
+          <span class="pill"><strong id="kpiActive">0</strong> active habits</span>
+          <span class="pill"><strong id="kpiTodayDone">0</strong> completed today</span>
+          <span class="pill"><strong id="kpiWeekRate">0%</strong> weekly completion</span>
+        </div>
+        <div class="hr"></div>
+        <div id="todaySummary" class="list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Quick actions</h2>
+        <div class="row">
+          <button class="btn primary" id="goAddHabit">Add a habit</button>
+          <button class="btn good" id="goLog">Log a habit</button>
+          <button class="btn" id="goProgress">View progress</button>
+        </div>
+        <div class="hr"></div>
+        <div class="chips" id="nextDaysChips"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-habits" class="tabview" style="display:none">
+    <div class="grid">
+      <div class="card">
+        <h2>Create a habit</h2>
+        <div class="notice" style="margin-bottom:12px">
+          <strong>Scheduling is a two-step choice</strong>
+          <p>Set how many days you want each week, then choose the exact days below. The weekly target does not auto-select days for you.</p>
+        </div>
+        <div class="row">
+          <div class="col">
+            <label>Habit name</label>
+            <input id="hName" placeholder="e.g., Walk, Push-ups, Yoga"/>
+          </div>
+          <div class="col">
+            <label>Type</label>
+            <select id="hType">
+              <option value="cardio">Cardio</option>
+              <option value="strength">Strength</option>
+              <option value="mobility">Mobility</option>
+              <option value="recovery">Recovery</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <div class="col">
+            <label>Goal unit</label>
+            <select id="hUnit">
+              <option value="minutes">Minutes</option>
+              <option value="reps">Reps</option>
+              <option value="steps">Steps</option>
+              <option value="sessions">Sessions</option>
+            </select>
+          </div>
+          <div class="col">
+            <label>Goal amount</label>
+            <input id="hGoal" type="number" min="1" step="1" value="20"/>
+          </div>
+          <div class="col">
+            <div class="field-head">
+              <label>Target days per week</label>
+              <span class="inline-note" id="dayCountSummary">0 selected</span>
+            </div>
+            <select id="hFreq">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3" selected>3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+        <div class="field-head">
+          <div class="muted">Select scheduled days.</div>
+          <button class="btn" type="button" id="matchTargetDays">Match target automatically</button>
+        </div>
+        <div class="helper" id="scheduleHelper">Choose the days this habit should appear in Today, Log, and Progress.</div>
+        <div class="row" style="align-items:center; gap:10px">
+          <label class="chip day-toggle"><input type="checkbox" class="dow" value="1"/> Mon</label>
+          <label class="chip day-toggle"><input type="checkbox" class="dow" value="2"/> Tue</label>
+          <label class="chip day-toggle"><input type="checkbox" class="dow" value="3"/> Wed</label>
+          <label class="chip day-toggle"><input type="checkbox" class="dow" value="4"/> Thu</label>
+          <label class="chip day-toggle"><input type="checkbox" class="dow" value="5"/> Fri</label>
+          <label class="chip day-toggle"><input type="checkbox" class="dow" value="6"/> Sat</label>
+          <label class="chip day-toggle"><input type="checkbox" class="dow" value="0"/> Sun</label>
+        </div>
+
+        <div class="hr"></div>
+        <div class="footerbar">
+          <div class="muted" id="habitFormHint"></div>
+          <div class="right">
+            <button class="btn" id="resetHabitForm">Clear</button>
+            <button class="btn primary" id="saveHabit" disabled>Save habit</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Your habits</h2>
+        <div class="muted">Edit, pause, or delete habits.</div>
+        <div class="hr"></div>
+        <div id="habitList" class="list"></div>
+        <div class="hr"></div>
+        <div class="dangerbox">
+          <div style="margin-bottom:8px"><strong style="color:var(--text)">Reset data</strong></div>
+          <div class="muted">This clears habits and logs from this browser.</div>
+          <div style="margin-top:10px">
+            <button class="btn bad" id="resetAll">Reset everything</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-log" class="tabview" style="display:none">
+    <div class="grid">
+      <div class="card">
+        <h2>Log a habit</h2>
+        <div class="notice" id="logHabitContext" style="margin-bottom:12px">
+          <strong>Select a habit to see the correct unit</strong>
+          <p>The amount field updates to match the habit goal so you can log in the same unit every time.</p>
+        </div>
+        <div class="row">
+          <div class="col">
+            <label>Habit</label>
+            <select id="logHabit"></select>
+          </div>
+          <div class="col">
+            <label>Date</label>
+            <input id="logDate" type="date"/>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <div class="col">
+            <div class="field-head">
+              <label id="logAmountLabel">Amount</label>
+              <span class="inline-note" id="logAmountUnit">Unit not selected</span>
+            </div>
+            <input id="logAmount" type="number" min="0" step="1" value="20"/>
+            <div class="helper" id="logAmountHelper">Choose a habit to load its expected unit.</div>
+          </div>
+          <div class="col">
+            <label>Difficulty</label>
+            <select id="logDifficulty">
+              <option value="easy">Easy</option>
+              <option value="moderate" selected>Moderate</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+        <label>Notes</label>
+        <textarea id="logNotes" placeholder="Optional notes"></textarea>
+
+        <div class="footerbar">
+          <div class="muted" id="logHint"></div>
+          <div class="right">
+            <button class="btn" id="clearLogForm">Clear</button>
+            <button class="btn good" id="saveLog">Save log</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Recent logs</h2>
+        <div class="row">
+          <div class="col">
+            <label>Search</label>
+            <input id="logSearch" placeholder="Search by habit, type, date, unit, difficulty, or notes"/>
+            <div class="helper">Search now matches habit name, habit type, unit, date, difficulty, and notes.</div>
+          </div>
+          <div class="col">
+            <label>Show</label>
+            <select id="logShow">
+              <option value="all" selected>All</option>
+              <option value="7">Last 7 days</option>
+              <option value="30">Last 30 days</option>
+            </select>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <div id="logList" class="list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-progress" class="tabview" style="display:none">
+    <div class="grid">
+      <div class="card">
+        <h2>This week</h2>
+        <div class="muted">Completion is based on scheduled days for each active habit. You can log a due habit directly from this view.</div>
+        <div class="hr"></div>
+        <div class="week" id="weekGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Habit progress</h2>
+        <div class="row">
+          <div class="col">
+            <label>Habit</label>
+            <select id="progHabit"></select>
+          </div>
+          <div class="col">
+            <label>Range</label>
+            <select id="progRange">
+              <option value="7">Last 7 days</option>
+              <option value="14" selected>Last 14 days</option>
+              <option value="30">Last 30 days</option>
+            </select>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <div id="progSummary" class="barwrap"></div>
+        <div class="hr"></div>
+        <div class="right">
+          <button class="btn" id="copySummary">Copy summary</button>
+          <span class="muted" id="copySummaryStatus" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-task" class="tabview" style="display:none">
+    <div class="card">
+      <h2>Task</h2>
+      <div class="hr"></div>
+      <h3 style="margin:0 0 6px 0; font-size:13px;">Scenario</h3>
+      <p class="muted" style="margin-top:0">
+        You want a simple way to set weekly fitness habits and track what you complete each day.
+      </p>
+      <h3 style="margin:14px 0 6px 0; font-size:13px;">Objective</h3>
+      <ol class="muted">
+        <li>Create three habits with goals and scheduled days.</li>
+        <li>Edit one habitâ€™s goal amount and scheduled days.</li>
+        <li>Log two habits for today and one habit for a different date.</li>
+        <li>Find a specific log entry using search and delete it.</li>
+        <li>Open Progress, review weekly completion, and copy the habit summary.</li>
+      </ol>
+      <div class="hr"></div>
+      <div class="muted">Use the tabs at the top to move between Habits, Log, and Progress.</div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast">
+    <strong id="toastTitle">Saved</strong>
+    <span id="toastMsg">Done.</span>
+    <div class="inline-actions" id="toastActions" style="display:none">
+      <button class="tiny" id="toastUndoBtn" type="button">Undo</button>
+    </div>
+  </div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
+
